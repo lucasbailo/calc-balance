@@ -1,0 +1,1061 @@
+/* =========================================================================
+   Ficha de Recálculo Peso e Balanceamento — estilo de formulário oficial
+   Layout em tabela única, semelhante à ficha física da SD Avionics.
+   ========================================================================= */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --cor-fundo: #e9ecef;
+    --cor-papel: #ffffff;
+    --cor-tinta: #111827;
+    --cor-tinta-secundaria: #4b5563;
+    --cor-borda: #000000;
+    --cor-borda-suave: #c9ced6;
+    --cor-cabecalho-fundo: #f4f5f7;
+    --cor-secao-fundo: #d8dde4;
+    --cor-secao-tinta: #1f2937;
+    --cor-total-fundo: #eef0f3;
+    --cor-resultado-fundo: #f8f9fb;
+    --cor-aviso: #b45309;
+    --cor-aviso-fundo: #fef3c7;
+    --cor-erro: #b91c1c;
+    --cor-erro-fundo: #fee2e2;
+    --cor-sucesso: #047857;
+    --cor-sucesso-fundo: #d1fae5;
+    --cor-botao: #0d3b66;
+    --cor-botao-tinta: #ffffff;
+    --cor-botao-hover: #0a2e52;
+    --cor-botao-secundario: #e5e7eb;
+    --cor-botao-perigo: #b91c1c;
+
+    --raio: 3px;
+    --fonte-base: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --fonte-mono: 'Consolas', 'Courier New', monospace;
+}
+
+html, body {
+    background: var(--cor-fundo);
+    color: var(--cor-tinta);
+    font-family: var(--fonte-base);
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+/* ---------- Toolbar (fora da ficha, não imprime) ---------- */
+.toolbar {
+    max-width: 1100px;
+    margin: 1rem auto 0.5rem;
+    padding: 0.75rem 1rem;
+    background: #ffffff;
+    border: 1px solid var(--cor-borda-suave);
+    border-radius: var(--raio);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+
+.toolbar-meta {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.meta-input {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.78rem;
+    color: var(--cor-tinta-secundaria);
+    font-weight: 600;
+}
+
+.meta-input span {
+    margin-bottom: 0.2rem;
+    cursor: help;
+}
+
+.meta-input input {
+    border: 1px solid var(--cor-borda-suave);
+    padding: 0.4rem 0.55rem;
+    font-size: 0.9rem;
+    border-radius: var(--raio);
+    width: 12rem;
+}
+
+.toolbar-acoes {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: var(--cor-botao-secundario);
+    color: var(--cor-tinta);
+    padding: 0.5rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: var(--raio);
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.05s ease;
+}
+
+.btn:hover { background: #d1d5db; }
+.btn:active { transform: translateY(1px); }
+.btn-primario { background: var(--cor-botao); color: var(--cor-botao-tinta); }
+.btn-primario:hover { background: var(--cor-botao-hover); }
+.btn-perigo { background: var(--cor-botao-perigo); color: #fff; }
+.btn-perigo:hover { background: #991b1b; }
+
+/* =========================================================================
+   FICHA — área principal (impressa)
+   ========================================================================= */
+.ficha {
+    max-width: 1100px;
+    margin: 0.5rem auto 2rem;
+    background: var(--cor-papel);
+    border: 1.5px solid var(--cor-borda);
+    padding: 18px 22px 22px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* ---------- Cabeçalho da ficha (logo + título) ---------- */
+.ficha-cabecalho {
+    display: grid;
+    grid-template-columns: minmax(140px, 1fr) 3fr;
+    border: 1.5px solid var(--cor-borda);
+    margin-bottom: 0.4rem;
+}
+
+.ficha-cab-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    border-right: 1.5px solid var(--cor-borda);
+    background: #fff;
+}
+
+.logo-empresa {
+    width: 100%;
+    max-height: 70px;
+    max-width: 240px;
+    object-fit: contain;
+    display: block;
+}
+
+.logo-placeholder {
+    width: 90px;
+    height: 50px;
+    border: 1px dashed #888;
+    color: #888;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    font-size: 0.85rem;
+    border-radius: var(--raio);
+}
+
+.ficha-cab-titulo {
+    display: grid;
+    grid-template-rows: auto 1fr;
+}
+
+.empresa-info {
+    border-bottom: 1.5px solid var(--cor-borda);
+    background: #fff;
+    padding: 6px 12px;
+}
+
+.inline-titulo {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--cor-tinta);
+    text-align: center;
+    font-family: var(--fonte-base);
+    padding: 0.1rem 0;
+}
+
+.inline-titulo:focus {
+    outline: none;
+    background: #fff8d6;
+}
+
+.titulo-ficha {
+    background: #fff;
+    padding: 8px 12px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+    color: var(--cor-tinta);
+    align-self: center;
+}
+
+/* ---------- Linha de referência normativa ---------- */
+.referencia {
+    font-size: 0.78rem;
+    color: var(--cor-tinta-secundaria);
+    font-style: italic;
+    margin: 0.3rem 0 0.7rem;
+}
+
+.identificacao-aeronave {
+    font-size: 0.85rem;
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+    color: var(--cor-tinta);
+}
+
+.identificacao-aeronave:empty { display: none; }
+
+/* =========================================================================
+   TABELA UNIFICADA
+   ========================================================================= */
+.ficha-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    table-layout: fixed;
+}
+
+.ficha-tabela th,
+.ficha-tabela td {
+    border: 1px solid var(--cor-borda);
+    padding: 4px 8px;
+    vertical-align: middle;
+    word-wrap: break-word;
+}
+
+/* Larguras das colunas: rótulo / 3 numéricas */
+.ficha-tabela .col-rotulo { width: 46%; text-align: left; }
+.ficha-tabela .col-num { width: 18%; text-align: right; }
+
+/* Linha de cabeçalho de seção (azul/cinza, em destaque) */
+.ficha-tabela .linha-secao th {
+    background: var(--cor-secao-fundo);
+    color: var(--cor-secao-tinta);
+    font-weight: 700;
+    text-align: center;
+    padding: 6px 8px;
+    font-size: 0.88rem;
+}
+
+.ficha-tabela .linha-secao .col-rotulo {
+    text-align: left;
+    padding-left: 12px;
+}
+
+/* Linhas de dados das seções A e D */
+.ficha-tabela .linha-dados td.col-rotulo {
+    background: #fff;
+    padding-left: 12px;
+}
+
+.ficha-tabela .linha-dados td.col-num {
+    background: #fff;
+}
+
+.ficha-tabela .linha-dados input[type="text"],
+.ficha-tabela .linha-dados input[type="date"] {
+    border: none;
+    background: transparent;
+    padding: 2px 4px;
+    font-size: 0.9rem;
+    font-family: var(--fonte-base);
+}
+
+/* Inputs dentro de coluna numérica ocupam toda a célula e ficam alinhados à direita */
+.ficha-tabela .linha-dados .col-num input {
+    width: 100%;
+    text-align: right;
+    font-family: var(--fonte-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Inputs dentro de coluna de rótulo (data/ficha n°) ficam compactos */
+.ficha-tabela .linha-dados .col-rotulo input[type="date"] {
+    width: auto;
+    min-width: 8em;
+}
+
+.ficha-tabela .linha-dados input:focus {
+    outline: 1px solid var(--cor-botao);
+    outline-offset: -1px;
+    background: #fff8d6;
+}
+
+/* Coluna rótulo da seção A: "Calculado em: [data] (conf. ficha n° [num])" */
+.rotulo-prefixo {
+    font-weight: 600;
+    color: var(--cor-tinta);
+    margin-right: 4px;
+}
+
+.rotulo-suplemento {
+    color: var(--cor-tinta-secundaria);
+    font-size: 0.85rem;
+    margin-left: 4px;
+}
+
+input[type="date"] {
+    color: var(--cor-tinta);
+}
+
+/* Inline input (com sublinhado discreto, parece texto manuscrito) */
+.inline-input {
+    display: inline-block;
+    width: 7em;
+    border: none;
+    border-bottom: 1px dotted #6b7280;
+    background: transparent;
+    padding: 1px 4px;
+    font: inherit;
+    color: var(--cor-tinta);
+}
+
+.inline-input.inline-input-largo {
+    width: 18em;
+}
+
+.inline-input:focus {
+    outline: none;
+    background: #fff8d6;
+    border-bottom-color: var(--cor-botao);
+}
+
+/* ---------- Linhas de itens (removidos / instalados) ---------- */
+.ficha-tabela .linha-item td {
+    background: #fff;
+    padding: 2px 6px;
+}
+
+.ficha-tabela .linha-item input[type="text"] {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 2px 4px;
+    font-size: 0.85rem;
+    font-family: var(--fonte-base);
+}
+
+.ficha-tabela .linha-item .col-num input {
+    text-align: right;
+    font-family: var(--fonte-mono);
+}
+
+.ficha-tabela .linha-item input:focus {
+    outline: 1px solid var(--cor-botao);
+    outline-offset: -1px;
+    background: #fff8d6;
+}
+
+.ficha-tabela .linha-item .col-rotulo {
+    position: relative;
+    padding-left: 12px;
+}
+
+/* Botão "remover linha" — fica à direita da célula descrição, escondido até hover */
+.btn-remover-linha {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: 1px solid var(--cor-erro);
+    color: var(--cor-erro);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.75rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.linha-item:hover .btn-remover-linha,
+.linha-item:focus-within .btn-remover-linha {
+    opacity: 1;
+}
+
+.btn-remover-linha:hover {
+    background: var(--cor-erro);
+    color: #fff;
+}
+
+/* Célula momento calculado (somente leitura, fundo levemente cinza) */
+.ficha-tabela .td-momento {
+    background: var(--cor-resultado-fundo) !important;
+    font-family: var(--fonte-mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--cor-tinta);
+}
+
+/* ---------- Linhas de totais ---------- */
+.ficha-tabela .linha-total td {
+    background: var(--cor-total-fundo);
+    font-weight: 700;
+    padding: 5px 8px;
+    font-family: var(--fonte-mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.ficha-tabela .linha-total .col-rotulo {
+    font-family: var(--fonte-base);
+    text-align: left;
+    padding-left: 12px;
+    text-transform: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.btn-add-inline {
+    background: transparent;
+    border: 1px dashed var(--cor-botao);
+    color: var(--cor-botao);
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: var(--raio);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-add-inline:hover {
+    background: var(--cor-botao);
+    color: var(--cor-botao-tinta);
+}
+
+/* Linha de diferença */
+.ficha-tabela .linha-diferenca td {
+    background: #fff;
+    font-family: var(--fonte-mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    font-weight: 700;
+    padding: 5px 8px;
+}
+
+.ficha-tabela .linha-diferenca .col-rotulo {
+    font-family: var(--fonte-base);
+    text-align: left;
+    padding-left: 12px;
+    font-style: italic;
+}
+
+.ficha-tabela .linha-diferenca .col-num.positivo { color: var(--cor-sucesso); }
+.ficha-tabela .linha-diferenca .col-num.negativo { color: var(--cor-erro); }
+
+/* ---------- Resultado final (Seção D) ---------- */
+.ficha-tabela .linha-resultado td {
+    background: #f0f4fa;
+}
+
+.ficha-tabela .linha-resultado .col-num.resultado {
+    font-family: var(--fonte-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--cor-botao);
+    text-align: right;
+}
+
+/* =========================================================================
+   Limites operacionais (configuráveis)
+   ========================================================================= */
+.limites-config {
+    border: 1px solid var(--cor-borda-suave);
+    border-radius: var(--raio);
+    padding: 0.6rem 0.9rem 0.8rem;
+    margin: 0.8rem 0 0.7rem;
+    background: #fafbfc;
+}
+
+.limites-config legend {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--cor-tinta-secundaria);
+    font-weight: 700;
+    padding: 0 0.4rem;
+}
+
+.limites-cabecalho {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem 0.8rem;
+    margin-bottom: 0.5rem;
+}
+
+.limites-config label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.75rem;
+    color: var(--cor-tinta-secundaria);
+    font-weight: 600;
+}
+
+.limites-config label > span {
+    margin-bottom: 0.2rem;
+    cursor: help;
+}
+
+.limites-config input {
+    border: 1px solid var(--cor-borda-suave);
+    background: #fff;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.85rem;
+    border-radius: var(--raio);
+}
+
+.limites-config input:focus {
+    outline: none;
+    border-color: var(--cor-botao);
+    background: #fff8d6;
+}
+
+.limites-instrucao {
+    font-size: 0.78rem;
+    color: var(--cor-tinta-secundaria);
+    font-style: italic;
+    margin-bottom: 0.3rem;
+}
+
+/* ---------- Tabela de envelopes de CG ---------- */
+.envelopes-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    background: #fff;
+}
+
+.envelopes-tabela th,
+.envelopes-tabela td {
+    border: 1px solid var(--cor-borda-suave);
+    padding: 4px 6px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.envelopes-tabela thead th {
+    background: var(--cor-total-fundo);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--cor-tinta-secundaria);
+    font-weight: 700;
+}
+
+.envelopes-tabela td.col-acao {
+    width: 60px;
+}
+
+.envelopes-tabela td input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-family: var(--fonte-mono);
+    font-variant-numeric: tabular-nums;
+    padding: 1px 4px;
+    font-size: 0.9rem;
+}
+
+.envelopes-tabela td input:focus {
+    outline: 1px solid var(--cor-botao);
+    outline-offset: -1px;
+    background: #fff8d6;
+}
+
+/* Envelope aplicado (selecionado para o cálculo atual) */
+.envelopes-tabela tr.envelope-aplicado td {
+    background: #d1fae5;
+    font-weight: 600;
+}
+
+.envelopes-tabela tr.envelope-aplicado td input {
+    color: var(--cor-sucesso);
+}
+
+.envelopes-tabela tr.envelope-aplicado td.col-acao {
+    background: #d1fae5;
+}
+
+.envelopes-tabela tr.envelope-aplicado td.col-aplicado-marca::before {
+    content: "✓ ";
+    color: var(--cor-sucesso);
+    font-weight: 700;
+}
+
+.btn-remover-envelope {
+    background: transparent;
+    border: 1px solid var(--cor-erro);
+    color: var(--cor-erro);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.75rem;
+    line-height: 1;
+}
+
+.btn-remover-envelope:hover {
+    background: var(--cor-erro);
+    color: #fff;
+}
+
+@media (max-width: 700px) {
+    .limites-cabecalho { grid-template-columns: 1fr; }
+}
+
+/* =========================================================================
+   Observações e conclusão
+   ========================================================================= */
+.observacoes {
+    margin: 0.8rem 0 0.6rem;
+    font-size: 0.86rem;
+    line-height: 1.55;
+}
+
+.observacoes .obs {
+    margin-bottom: 0.4rem;
+    text-align: justify;
+}
+
+.obs-marca {
+    font-weight: 700;
+    margin-right: 0.2rem;
+}
+
+.conclusao {
+    margin: 0.8rem 0 1rem;
+    padding: 0.7rem 0.9rem;
+    border-left: 4px solid var(--cor-botao);
+    background: #f7fafd;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    text-align: justify;
+}
+
+.conclusao strong {
+    color: var(--cor-botao);
+    letter-spacing: 0.02em;
+}
+
+.conclusao.dentro {
+    border-left-color: var(--cor-sucesso);
+    background: var(--cor-sucesso-fundo);
+}
+
+.conclusao.fora {
+    border-left-color: var(--cor-erro);
+    background: var(--cor-erro-fundo);
+}
+
+.conclusao.dentro strong { color: var(--cor-sucesso); }
+.conclusao.fora strong { color: var(--cor-erro); }
+
+.conclusao .destaque {
+    font-weight: 700;
+}
+
+/* =========================================================================
+   Assinaturas
+   ========================================================================= */
+.assinaturas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+    margin-top: 1.6rem;
+}
+
+.assinatura {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--cor-tinta-secundaria);
+}
+
+.assinatura .linha-assinatura {
+    border-top: 1px solid var(--cor-tinta);
+    margin-bottom: 0.3rem;
+    height: 2.5rem;
+}
+
+/* =========================================================================
+   Rodapé (não imprime)
+   ========================================================================= */
+.rodape {
+    text-align: center;
+    margin: 1rem auto 2rem;
+    color: var(--cor-tinta-secundaria);
+    font-size: 0.78rem;
+}
+
+/* Inputs inválidos */
+input.invalido {
+    background: #fff5f5 !important;
+    outline: 1px solid var(--cor-erro);
+}
+
+/* =========================================================================
+   IMPRESSÃO — A4 retrato, 1 página
+   ========================================================================= */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 8mm 10mm;
+    }
+
+    html, body {
+        background: #fff;
+        color: #000;
+        font-size: 9pt;
+        line-height: 1.25;
+    }
+
+    .no-print { display: none !important; }
+
+    .ficha {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+        border: 1.2pt solid #000;
+        box-shadow: none;
+    }
+
+    /* Cabeçalho */
+    .ficha-cabecalho {
+        border: 1pt solid #000;
+        margin-bottom: 1mm;
+    }
+
+    .ficha-cab-logo {
+        padding: 1.5mm 3mm;
+        border-right: 1pt solid #000;
+    }
+
+    .logo-empresa {
+        max-height: 14mm;
+        max-width: 50mm;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .empresa-info {
+        border-bottom: 1pt solid #000;
+        padding: 1mm 3mm;
+    }
+
+    .inline-titulo {
+        font-size: 9.5pt;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .titulo-ficha {
+        font-size: 11pt;
+        font-weight: 700;
+        padding: 1.5mm 3mm;
+    }
+
+    .referencia {
+        font-size: 7.5pt;
+        margin: 1mm 0 1.5mm;
+    }
+
+    .identificacao-aeronave {
+        display: block !important;
+        font-size: 8.5pt;
+        margin-bottom: 1.5mm;
+    }
+
+    /* Tabela */
+    .ficha-tabela {
+        font-size: 8.5pt;
+        border-collapse: collapse !important;
+    }
+
+    /* Borda uniforme em TODAS as células. Uso propriedades individuais
+       em vez da shorthand `border` porque o Chrome em modo print às vezes
+       desmembra a shorthand e perde o !important em algumas border-*-width,
+       deixando linhas com bordas mais finas que as outras. */
+    .ficha-tabela th,
+    .ficha-tabela td {
+        border-top-width:    1pt !important;
+        border-right-width:  1pt !important;
+        border-bottom-width: 1pt !important;
+        border-left-width:   1pt !important;
+        border-top-style:    solid !important;
+        border-right-style:  solid !important;
+        border-bottom-style: solid !important;
+        border-left-style:   solid !important;
+        border-top-color:    #000 !important;
+        border-right-color:  #000 !important;
+        border-bottom-color: #000 !important;
+        border-left-color:   #000 !important;
+        padding: 1mm 2mm !important;
+        vertical-align: middle !important;
+    }
+
+    /* Remove qualquer borda/outline herdada de user-agent stylesheet
+       nos inputs — alguns navegadores aplicam borda 1px em form fields
+       no print mesmo com border:none na regra de tela. */
+    .ficha-tabela input,
+    .ficha-tabela input[type="text"],
+    .ficha-tabela input[type="date"] {
+        border: 0 !important;
+        outline: 0 !important;
+        box-shadow: none !important;
+        -webkit-appearance: none !important;
+        appearance: none !important;
+        background: transparent !important;
+    }
+
+    /* Substituição de inputs por texto puro em modo print
+       (gerenciado pelos handlers beforeprint/afterprint do JS). */
+    .hidden-for-print {
+        display: none !important;
+    }
+
+    .print-text-replacement {
+        display: block;
+        font-size: 8.5pt;
+        line-height: 1.4;
+        font-family: var(--fonte-base);
+        color: #000;
+        min-height: 4mm;
+    }
+
+    .ficha-tabela .col-num .print-text-replacement {
+        text-align: right;
+        font-family: var(--fonte-mono);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ficha-tabela .col-rotulo .print-text-replacement {
+        text-align: left;
+    }
+
+    /* Inputs inline nas observações (sublinhados) também viram texto */
+    .observacoes .print-text-replacement {
+        display: inline;
+        min-height: 0;
+        border-bottom: 0.4pt solid #000;
+        padding: 0 2px;
+        font-weight: 600;
+    }
+
+    .toolbar .print-text-replacement,
+    .limites-config .print-text-replacement {
+        display: inline-block;
+    }
+
+    .ficha-tabela .linha-secao th {
+        background: #d8dde4 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-size: 8.5pt;
+    }
+
+    .ficha-tabela .linha-dados input[type="text"],
+    .ficha-tabela .linha-dados input[type="date"] {
+        font-size: 9pt;
+        padding: 0;
+        background: transparent;
+    }
+
+    /* Linhas de item — altura mínima para igualar visualmente às demais. */
+    .ficha-tabela .linha-item td {
+        height: 5mm;
+    }
+
+    .ficha-tabela .linha-item .col-rotulo {
+        padding: 1mm 2mm 1mm 3mm !important;
+    }
+
+    .ficha-tabela .linha-item input[type="text"] {
+        font-size: 8.5pt;
+        padding: 0;
+        background: transparent;
+        line-height: 1.4;
+        height: 4mm;
+        min-height: 4mm;
+        display: block;
+        width: 100%;
+    }
+
+    .ficha-tabela .td-momento {
+        background: #f4f5f7 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .ficha-tabela .linha-total td {
+        background: #e6e9ee !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        padding: 1mm 2mm;
+    }
+
+    .ficha-tabela .linha-resultado td {
+        background: #eef2f7 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .ficha-tabela .linha-resultado .col-num.resultado {
+        font-size: 9.5pt;
+        color: #000;
+    }
+
+    .inline-input {
+        border-bottom: 0.6pt solid #000 !important;
+        font-size: 8.5pt;
+    }
+
+    /* Limites — em impressão, formatar como bloco compacto */
+    .limites-config {
+        border: 0.6pt solid #000;
+        background: #fff;
+        padding: 1.5mm 2mm;
+        margin: 1.5mm 0;
+    }
+
+    .limites-config legend { font-size: 7pt; }
+    .limites-config label { font-size: 7pt; }
+    .limites-config input {
+        border: none;
+        border-bottom: 0.4pt solid #000;
+        background: transparent;
+        padding: 0.5mm 0;
+        font-size: 8.5pt;
+    }
+
+    .limites-cabecalho {
+        gap: 1mm 3mm;
+        margin-bottom: 1mm;
+    }
+
+    .limites-instrucao {
+        font-size: 7pt;
+        margin-bottom: 0.5mm;
+    }
+
+    .envelopes-tabela {
+        font-size: 8pt;
+    }
+
+    .envelopes-tabela th,
+    .envelopes-tabela td {
+        border: 0.5pt solid #000;
+        padding: 0.8mm 1.5mm;
+    }
+
+    .envelopes-tabela thead th {
+        background: #e6e9ee !important;
+        font-size: 7pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .envelopes-tabela td input {
+        border: none;
+        background: transparent;
+        padding: 0;
+        font-size: 8.5pt;
+    }
+
+    .envelopes-tabela tr.envelope-aplicado td {
+        background: #e6f4ea !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .envelopes-tabela tr.envelope-aplicado td input {
+        color: #000;
+    }
+
+    /* Observações e conclusão */
+    .observacoes {
+        font-size: 8pt;
+        margin: 1mm 0;
+    }
+
+    .conclusao {
+        font-size: 8.5pt;
+        padding: 1.5mm 2.5mm;
+        background: #fff !important;
+        border: 0.8pt solid #000;
+        border-left: 2pt solid #000;
+        margin: 1.5mm 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .conclusao.dentro,
+    .conclusao.fora {
+        background: #fff !important;
+    }
+
+    .conclusao strong { color: #000 !important; }
+
+    /* Assinaturas — espaço reduzido na impressão */
+    .assinaturas {
+        margin-top: 6mm;
+        gap: 8mm;
+    }
+
+    .assinatura .linha-assinatura {
+        height: 5mm;
+        border-top: 0.6pt solid #000;
+    }
+
+    .rodape { display: none; }
+
+    /* Garante que tabela não quebre entre páginas */
+    table, tr, tbody { page-break-inside: avoid; }
+}
+
+/* =========================================================================
+   Responsividade tela pequena
+   ========================================================================= */
+@media (max-width: 760px) {
+    .ficha {
+        padding: 12px 14px;
+    }
+
+    .ficha-cabecalho {
+        grid-template-columns: 1fr;
+    }
+
+    .ficha-cab-logo {
+        border-right: none;
+        border-bottom: 1.5px solid var(--cor-borda);
+    }
+
+    .ficha-tabela {
+        font-size: 0.8rem;
+    }
+
+    .ficha-tabela .col-rotulo { width: 40%; }
+}

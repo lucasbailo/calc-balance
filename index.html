@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha de Recálculo Peso e Balanceamento</title>
+    <link rel="icon" type="image/png" id="favicon" href="favicon.png">
+    <script>
+        // Recorta o favicon.png em um disco redondo via canvas e injeta o
+        // PNG resultante como href do <link rel="icon">. Se algo falhar
+        // (ex.: arquivo aberto via file:// com canvas tainted), o favicon
+        // original quadrado continua valendo como fallback.
+        (function () {
+            var img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = function () {
+                try {
+                    var size = 128;
+                    var canvas = document.createElement('canvas');
+                    canvas.width = canvas.height = size;
+                    var ctx = canvas.getContext('2d');
+                    ctx.beginPath();
+                    ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+                    ctx.closePath();
+                    ctx.clip();
+                    ctx.drawImage(img, 0, 0, size, size);
+                    document.getElementById('favicon').href = canvas.toDataURL('image/png');
+                } catch (e) {
+                    // canvas tainted (file://) — mantém favicon quadrado
+                    console.warn('Favicon redondo indisponível:', e);
+                }
+            };
+            img.src = 'favicon.png';
+        })();
+    </script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Barra de ações (não imprime) -->
+    <div class="toolbar no-print">
+        <div class="toolbar-meta">
+            <label class="meta-input" title="Matrícula brasileira da aeronave (ex.: PT-XXX)">
+                <span>Matrícula</span>
+                <input type="text" id="matricula" placeholder="PT-XXX" autocomplete="off">
+            </label>
+            <label class="meta-input" title="Modelo / fabricante da aeronave">
+                <span>Modelo</span>
+                <input type="text" id="modelo" placeholder="Cessna 182" autocomplete="off">
+            </label>
+        </div>
+        <div class="toolbar-acoes">
+            <button id="btn-imprimir" type="button" class="btn btn-primario" title="Imprimir ou salvar como PDF (Ctrl+P)">🖨️ Imprimir / PDF</button>
+            <button id="btn-exportar" type="button" class="btn" title="Exportar dados da ficha como arquivo JSON">⬇️ Exportar JSON</button>
+            <button id="btn-importar" type="button" class="btn" title="Importar ficha previamente salva em JSON">⬆️ Importar JSON</button>
+            <input type="file" id="input-importar" accept="application/json" hidden>
+            <button id="btn-limpar" type="button" class="btn btn-perigo" title="Apagar todos os dados da ficha">🗑️ Limpar Tudo</button>
+        </div>
+    </div>
+
+    <!-- Ficha (área impressa) -->
+    <main class="ficha">
+
+        <!-- Cabeçalho da ficha -->
+        <header class="ficha-cabecalho">
+            <div class="ficha-cab-logo">
+                <img src="logo.png" alt="S.D. Avionics" class="logo-empresa"
+                     onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex';">
+                <div class="logo-placeholder" style="display:none;"><span>LOGO</span></div>
+            </div>
+            <div class="ficha-cab-titulo">
+                <div class="empresa-info">
+                    <input type="text" id="empresa-info" class="inline-titulo"
+                           value="SD AVIONICS LTDA - COM 199012-07/ANAC"
+                           title="Razão social / código de homologação da empresa">
+                </div>
+                <div class="titulo-ficha">FICHA DE RECÁLCULO PESO E BALANCEAMENTO</div>
+            </div>
+        </header>
+
+        <!-- Linha de referência normativa -->
+        <p class="referencia">
+            Referência: AC 43.13-1B – Acceptable Methods, Techniques, And Practices –
+            Aircraft Inspection And Repair – Chapter 10, Section 2, Weighing Procedures.
+        </p>
+
+        <!-- Linha discreta de identificação da aeronave (visível na impressão) -->
+        <p class="identificacao-aeronave" id="ident-aeronave-print" hidden></p>
+
+        <!-- TABELA UNIFICADA -->
+        <table class="ficha-tabela">
+
+            <!-- Seção A — Peso e Balanceamento Anterior -->
+            <tbody class="secao secao-anterior">
+                <tr class="linha-secao">
+                    <th class="col-rotulo">Peso e Balanceamento Anterior</th>
+                    <th class="col-num">Peso básico (PB)</th>
+                    <th class="col-num">C.G (pol)</th>
+                    <th class="col-num">Momento (lb-pol)</th>
+                </tr>
+                <tr class="linha-dados">
+                    <td class="col-rotulo">
+                        <span class="rotulo-prefixo">Calculado em:</span>
+                        <input type="date" id="data-anterior" title="Data do cálculo anterior">
+                        <span class="rotulo-suplemento">
+                            (conf. ficha n°
+                            <input type="text" id="ficha-anterior" class="inline-input"
+                                   placeholder="048/2009" autocomplete="off"
+                                   title="Número da ficha anterior de referência">)
+                        </span>
+                    </td>
+                    <td class="col-num">
+                        <input type="text" id="pb-anterior" inputmode="decimal"
+                               placeholder="2323,2"
+                               title="Peso Básico anterior em libras">
+                    </td>
+                    <td class="col-num">
+                        <input type="text" id="cg-anterior" inputmode="decimal"
+                               placeholder="41,2"
+                               title="CG anterior em polegadas (apenas informativo)">
+                    </td>
+                    <td class="col-num">
+                        <input type="text" id="momento-anterior" inputmode="decimal"
+                               placeholder="95642,7"
+                               title="Momento anterior em libras-polegada">
+                    </td>
+                </tr>
+            </tbody>
+
+            <!-- Seção B — Itens Removidos -->
+            <tbody class="secao secao-removidos">
+                <tr class="linha-secao">
+                    <th class="col-rotulo">Itens Removidos da Aeronave</th>
+                    <th class="col-num">Peso (lb)</th>
+                    <th class="col-num" title="Distância em polegadas do item até o datum da aeronave">Arm (pol)</th>
+                    <th class="col-num">Momento (lb-pol)</th>
+                </tr>
+                <!-- linhas dinâmicas inseridas pelo JS -->
+            </tbody>
+            <tbody class="secao-totais secao-removidos-totais">
+                <tr class="linha-total">
+                    <td class="col-rotulo">
+                        Total removido
+                        <button type="button" class="btn-add-inline no-print"
+                                id="btn-add-removido" title="Adicionar nova linha de item removido">+ adicionar item</button>
+                    </td>
+                    <td class="col-num" id="total-peso-removido">0,00</td>
+                    <td class="col-num">—</td>
+                    <td class="col-num" id="total-momento-removido">0,00</td>
+                </tr>
+            </tbody>
+
+            <!-- Seção C — Itens Instalados -->
+            <tbody class="secao secao-instalados">
+                <tr class="linha-secao">
+                    <th class="col-rotulo">Itens Instalados na Aeronave</th>
+                    <th class="col-num">Peso (lb)</th>
+                    <th class="col-num" title="Distância em polegadas do item até o datum da aeronave">Arm (pol)</th>
+                    <th class="col-num">Momento (lb-pol)</th>
+                </tr>
+                <!-- linhas dinâmicas -->
+            </tbody>
+            <tbody class="secao-totais secao-instalados-totais">
+                <tr class="linha-total">
+                    <td class="col-rotulo">
+                        Total adicionado
+                        <button type="button" class="btn-add-inline no-print"
+                                id="btn-add-instalado" title="Adicionar nova linha de item instalado">+ adicionar item</button>
+                    </td>
+                    <td class="col-num" id="total-peso-instalado">0,00</td>
+                    <td class="col-num">—</td>
+                    <td class="col-num" id="total-momento-instalado">0,00</td>
+                </tr>
+                <tr class="linha-diferenca">
+                    <td class="col-rotulo">Diferença</td>
+                    <td class="col-num" id="dif-peso">0,00</td>
+                    <td class="col-num">—</td>
+                    <td class="col-num" id="dif-momento">0,00</td>
+                </tr>
+            </tbody>
+
+            <!-- Seção D — Novo Peso e Balanceamento -->
+            <tbody class="secao secao-novo">
+                <tr class="linha-secao">
+                    <th class="col-rotulo">Novo Peso e Balanceamento</th>
+                    <th class="col-num">Peso básico (PB)</th>
+                    <th class="col-num">C.G (pol)</th>
+                    <th class="col-num">Momento (lb-pol)</th>
+                </tr>
+                <tr class="linha-dados linha-resultado">
+                    <td class="col-rotulo">
+                        <span class="rotulo-prefixo">Calculado em:</span>
+                        <input type="date" id="data-recalculo" title="Data deste recálculo">
+                    </td>
+                    <td class="col-num resultado" id="novo-pb">—</td>
+                    <td class="col-num resultado" id="novo-cg">—</td>
+                    <td class="col-num resultado" id="novo-momento">—</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Limites operacionais do POH (configuráveis) -->
+        <fieldset class="limites-config">
+            <legend>Limites operacionais do POH</legend>
+
+            <div class="limites-cabecalho">
+                <label class="limite-mtow"
+                       title="Peso máximo de pouso/decolagem conforme POH (independente do envelope de CG)">
+                    <span>Peso máximo de pouso/decolagem (lb)</span>
+                    <input type="text" id="peso-max" inputmode="decimal" value="3800">
+                </label>
+                <label class="limite-config" title="Configuração na pesagem (ex.: 06 (SEIS) ASSENTOS)">
+                    <span>Configuração</span>
+                    <input type="text" id="configuracao" value="06 (SEIS) ASSENTOS">
+                </label>
+            </div>
+
+            <p class="limites-instrucao">
+                Envelope de CG por faixa de peso (a calculadora seleciona automaticamente
+                o envelope aplicável conforme o novo Peso Básico):
+            </p>
+
+            <table class="envelopes-tabela">
+                <thead>
+                    <tr>
+                        <th>Peso até (lb)</th>
+                        <th title="Limite anterior — CG mais à frente">CG dianteiro (pol)</th>
+                        <th title="Limite posterior — CG mais atrás">CG traseiro (pol)</th>
+                        <th class="no-print">Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="envelopes-tbody">
+                    <!-- Linhas dinâmicas (defaults populados pelo JS) -->
+                </tbody>
+            </table>
+            <button type="button" class="btn-add-inline no-print" id="btn-add-envelope"
+                    title="Adicionar nova faixa de peso ao envelope">+ adicionar faixa</button>
+        </fieldset>
+
+        <!-- Observações -->
+        <div class="observacoes">
+            <p class="obs">
+                <span class="obs-marca">*Obs:</span> Todos os valores de referência anteriores
+                de peso básico, CG e momento foram extraídos da ficha de peso e balanceamento n°
+                <input type="text" id="ficha-ref-num" class="inline-input"
+                       placeholder="048/2009" autocomplete="off"
+                       title="Número da ficha anterior (mesmo da seção A)">
+                da
+                <input type="text" id="empresa-anterior" class="inline-input inline-input-largo"
+                       placeholder="Birigui Manutenção de Aeronaves LTDA"
+                       autocomplete="off"
+                       title="Empresa que emitiu a ficha anterior">
+                – D.A.C no
+                <input type="text" id="dac-num" class="inline-input"
+                       placeholder="7709-2" autocomplete="off"
+                       title="Número D.A.C">.
+            </p>
+            <p class="obs">
+                <span class="obs-marca">**Obs:</span> Para o cálculo do novo Centro de Gravidade
+                (CG) foi utilizado a fórmula CG = Momento Total / Peso Total.
+            </p>
+        </div>
+
+        <!-- Conclusão -->
+        <div class="conclusao" id="conclusao">
+            <strong>CONCLUSÃO:</strong>
+            <span id="conclusao-texto">
+                Preencha o Peso Básico e o Momento anteriores para gerar a conclusão.
+            </span>
+        </div>
+
+        <!-- Assinaturas -->
+        <div class="assinaturas">
+            <div class="assinatura">
+                <div class="linha-assinatura"></div>
+                <span>Responsável Técnico</span>
+            </div>
+            <div class="assinatura">
+                <div class="linha-assinatura"></div>
+                <span>Proprietário / Operador</span>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="rodape no-print">
+        <small>Ferramenta de apoio. Os valores devem ser conferidos por mecânico habilitado antes do voo.</small>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
